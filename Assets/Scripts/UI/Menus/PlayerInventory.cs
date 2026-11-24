@@ -1,30 +1,15 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class PlayerInventory : BasicMenu
 {    
-    //[SerializeField] private FlexInvDisplayManager.ISlotPrefill prefill;
-    //[SerializeField] private BoonDisplay.BoonDisplayProps props;
-    //[SerializeField] private Transform bagContainer, powerupContainer, hotbarContainer, hotbarHUDContainer;
     [SerializeField][TextArea] private string deathMsg;
-    //[SerializeField] private GameObject HUDSlot;
-    //[SerializeField] private Transform HUDContainer;
     [SerializeField] private Move_Player move_Player;
-    //public PlayerInventoryData persist;
-    //public int bagCapacity, powerupCapacity;
-    //public Wallet wallet;
-    //private BoundedDDI bag;
-    //private PlayerInventoryHotbar hotbar;
-    //private PowerUpDisplay powerupSlots;
-    //private BoonProfile boonProfile;
     [SerializeField] private EntityStats stats;
     [SerializeField] private EntityOrientation orientation;
-    //private PowerUpHelper powerupHelper;
     [SerializeField] private TactileSense tactileSense;
+    [SerializeField] private PlayerInventoryManager manager;
     public TactileSense TactileSense => tactileSense;
     public EntityStats Stats => stats;
-    [SerializeField] private PlayerInventoryManager manager;
     public Wallet Wallet => manager.Wallet;
 
     private void Start()

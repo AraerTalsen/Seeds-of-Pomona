@@ -6,7 +6,7 @@ public class BoundedDDI : DragNDropInventory
 {
     public BoundedDDI(Transform invContainer, bool hasListener = false)
     {
-        DisplayManager = new(this, invContainer);
+        Display = new(this, invContainer);
         Capacity = invContainer.childCount;
 
         InitializeInventory();
@@ -18,7 +18,7 @@ public class BoundedDDI : DragNDropInventory
         Listener?.StartNewEvent();
         if(Listener != null)
         {
-            Listener.TempItem = Read(slotIndex).Item;
+            Listener.TempItem = this[slotIndex].Item;
         }
         
         _Inventory[slotIndex].Remove();
@@ -28,7 +28,7 @@ public class BoundedDDI : DragNDropInventory
     public override void LoadFromStorage(List<InventoryEntry> storedData)
     {
         base.LoadFromStorage(storedData);
-        DisplayManager.InitializeInventoryDisplay();
+        Display.InitializeInventoryDisplay();
     }
 
     protected override void InitializeInventory()
@@ -51,6 +51,6 @@ public class BoundedDDI : DragNDropInventory
                 _Inventory[i].Remove();
             }
         }
-        DisplayManager.UpdateDisplayAll();
+        Display.UpdateDisplayAll();
     }
 }

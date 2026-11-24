@@ -12,8 +12,8 @@ public class InteractTriggerMenu : Interactable
         if (menu == null)
         {
             menu = GetComponent<BasicMenu>();
-            menu.ToggleMenu(interactor.GetComponent<Move_Player>());
+            menu.OpenMenu(interactor.GetComponent<Move_Player>());
         }
-        else if (menu != null) menu.ToggleMenu(interactor.GetComponent<Move_Player>());
+        else if (menu != null) menu.OpenMenu(interactor.GetComponent<Move_Player>());
     }
 }

@@ -67,7 +67,7 @@ public abstract class ItemInventory : InventoryBase
     private void Insert(int qty, Item item, int slotIndex, out int remainder)
     {
         if(Listener != null) 
-        { Listener.TempItem = Read(slotIndex).Item; }
+        { Listener.TempItem = this[slotIndex].Item; }
 
         remainder = qty;
         InventoryEntry slot = Entries[slotIndex];

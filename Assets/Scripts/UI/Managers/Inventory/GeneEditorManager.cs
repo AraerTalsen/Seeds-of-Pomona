@@ -43,7 +43,7 @@ public class GeneEditorManager : PersistentObject<GeneEditorData>
         }
 
         
-        if (input.Read(0) != null && input.Read(0).Quantity > 0)
+        if (input[0] != null && input[0].Quantity > 0)
         {
             CalculateProgress();
         }
@@ -67,11 +67,11 @@ public class GeneEditorManager : PersistentObject<GeneEditorData>
 
     public void ToggleProcessCheck()
     {
-        if (filledOutputSlots.magnitude == 0 && input.Read(0) != null && !input.Read(0).IsEmpty && !isProcessing)
+        if (filledOutputSlots.magnitude == 0 && input[0] != null && !input[0].IsEmpty && !isProcessing)
         {
             StartProcess();
         }
-        else if ((input.Read(0) == null || input.Read(0).IsEmpty) && isProcessing)
+        else if ((input[0] == null || input[0].IsEmpty) && isProcessing)
         {
             StopProcess();
         }
@@ -91,13 +91,13 @@ public class GeneEditorManager : PersistentObject<GeneEditorData>
 
     private void ProcessItems()
     {
-        if(WorldClock.WorldTimeSince(startTime) >= (processTime - carryOverProgress) && input.Read(0).Quantity > 0)
+        if(WorldClock.WorldTimeSince(startTime) >= (processTime - carryOverProgress) && input[0].Quantity > 0)
         {
             carryOverProgress = 0;
             PullFromInputSlot(1);
             startTime = Time.time;
         }
-        else if(input.Read(0).Quantity == 0)
+        else if(input[0].Quantity == 0)
         {
             isProcessing = false;
         }
@@ -106,13 +106,13 @@ public class GeneEditorManager : PersistentObject<GeneEditorData>
     private void PullFromInputSlot(int numItems)
     {
         int unfulfilledGens = GenerateItems(numItems);
-        input.PullItems(input.Read(0).Item.id, numItems - unfulfilledGens, out int unfulfilled);
+        input.PullItems(input[0].Item.id, numItems - unfulfilledGens, out int unfulfilled);
     }
 
     private int GenerateItems(int numItems)
     {
         int unfulfilled = 0;
-        int[] outputs = input.Read(0).Item.outputItems;
+        int[] outputs = input[0].Item.outputItems;
 
         for(int i = 0; i < numItems; i++)
         {
@@ -139,9 +139,9 @@ public class GeneEditorManager : PersistentObject<GeneEditorData>
     private void CalculateProgress()
     {
         timePassed += WorldClock.WorldTimeSince(unloadTime);
-        int numLoopsFinished = Mathf.Min(input.Read(0).Quantity, (int)timePassed / processTime);
+        int numLoopsFinished = Mathf.Min(input[0].Quantity, (int)timePassed / processTime);
         PullFromInputSlot(numLoopsFinished);
-        if (input.Read(0).Quantity <= 0 || IsAnyOutputFull())
+        if (input[0].Quantity <= 0 || IsAnyOutputFull())
         {
             timePassed = 0;
         }
@@ -160,8 +160,8 @@ public class GeneEditorManager : PersistentObject<GeneEditorData>
 
     private bool IsAnyOutputFull()
     {
-        filledOutputSlots.x = GetFilledValue(failOutput.Read(0));
-        filledOutputSlots.y = GetFilledValue(successOutput.Read(0));
+        filledOutputSlots.x = GetFilledValue(failOutput[0]);
+        filledOutputSlots.y = GetFilledValue(successOutput[0]);
 
         return filledOutputSlots.x > 0 
             || filledOutputSlots.y > 0;

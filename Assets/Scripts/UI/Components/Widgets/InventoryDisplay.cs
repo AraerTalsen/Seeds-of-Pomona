@@ -5,11 +5,11 @@ using System.Linq;
 using UnityEngine.UI;
 using TMPro;
 
-public class InventoryDisplayManager
+public class InventoryDisplay
 {
     protected List<Transform> slots;
 
-    public InventoryDisplayManager (DragNDropInventory inv, Transform invContainer)
+    public InventoryDisplay (DragNDropInventory inv, Transform invContainer)
     {
         Inventory = inv;
         InvContainer = invContainer;
@@ -48,13 +48,13 @@ public class InventoryDisplayManager
         Image slotImage = t.GetChild(0).GetComponent<Image>();
         TMP_Text txt = t.GetChild(0).GetChild(0).GetComponent<TMP_Text>();
 
-        bool slotIsUsed = Inventory.Read(slotIndex) != null && !Inventory.Read(slotIndex).IsEmpty;
-        int qty = slotIsUsed ? Inventory.Read(slotIndex).Quantity : -1;
+        bool slotIsUsed = Inventory[slotIndex] != null && !Inventory[slotIndex].IsEmpty;
+        int qty = slotIsUsed ? Inventory[slotIndex].Quantity : -1;
         txt.text = slotIsUsed && qty > 1 ? qty.ToString() : "";
 
         if (slotIsUsed && slotImage.sprite == null)
         {
-            slotImage.sprite = Inventory.Read(slotIndex).Item.sprite;
+            slotImage.sprite = Inventory[slotIndex].Item.sprite;
         }
         else if (!slotIsUsed && slotImage.sprite != null)//This check shouldn't be needed, just using else, without a condition, should work, but just in case
         {

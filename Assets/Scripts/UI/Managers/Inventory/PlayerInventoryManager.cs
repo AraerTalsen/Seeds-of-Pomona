@@ -1,8 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 [Serializable]
 public class PlayerInventoryManager : PersistentObject<PlayerInventoryData>
@@ -10,9 +8,10 @@ public class PlayerInventoryManager : PersistentObject<PlayerInventoryData>
     [SerializeField] private PlayerInventoryData persist;
     [SerializeField] private Transform bagContainer, powerupHUDContainer, powerupContainer, hotbarContainer, hotbarHUDContainer;
     [SerializeField] private GameObject powerupHUDSlotPrefab;
-    [SerializeField] private FlexInvDisplayManager.ISlotPrefill prefill;
+    [SerializeField] private FlexInvDisplay.ISlotPrefill prefill;
     [SerializeField] private Wallet wallet;
     [SerializeField] private int powerupCapacity;
+    //private BoonProfile boonProfile;
     private BoundedDDI bag;
     private PlayerInventoryHotbar hotbar;
     private PowerUpDisplay powerupSlots;

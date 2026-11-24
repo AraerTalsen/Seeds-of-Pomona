@@ -16,7 +16,7 @@ MonoBehaviour:
   isPersisting: 0
   inventoryKeys: []
   unloadTime: 0
-  currentProgress: 6.0403595
+  currentProgress: 0
   input:
   - quantity: 0
     item: {fileID: 0}

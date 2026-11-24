@@ -1,11 +1,6 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 public abstract class DragNDropInventory : ItemInventory
 {
-    protected InventoryDisplayManager DisplayManager { get; set; }
+    protected InventoryDisplay Display { get; set; }
     protected int Capacity { get; set; }
 
     public virtual void SetSlot(int qty, Item item, int slotIndex)
@@ -13,13 +8,13 @@ public abstract class DragNDropInventory : ItemInventory
         Listener?.StartNewEvent();
         if(Listener != null)
         {
-            Listener.TempItem = Read(slotIndex).Item;
+            Listener.TempItem = this[slotIndex].Item;
         }
         
         SetItem(qty, item, slotIndex);
 
         Listener?.TouchSlot(slotIndex, Listener.TempItem, InventoryListener.SlotTouchMode.Set);
-        DisplayManager.UpdateItemDisplay(slotIndex);
+        Display.UpdateItemDisplay(slotIndex);
     }
 
     public (int qty, Item item) PullItems(int id, int requestedQty, out int unfulfilled)
@@ -27,15 +22,12 @@ public abstract class DragNDropInventory : ItemInventory
         unfulfilled = requestedQty;
         Item item = null;
 
-        int totalQty = Sum(id);
-        //int outputQty = Mathf.Min(totalQty, requestedQty);
-
         if(Find(id) is InventoryEntry entry)
         {
             item = entry.Item;
 
             PullQty(requestedQty, item, out unfulfilled);
-            DisplayManager.UpdateDisplayAll();
+            Display.UpdateDisplayAll();
         }
         return (requestedQty - unfulfilled, item);
     }
@@ -51,7 +43,7 @@ public abstract class DragNDropInventory : ItemInventory
         }
         PushQty(insertQty, item, out remainder);
         
-        DisplayManager.UpdateDisplayAll();
+        Display.UpdateDisplayAll();
     }
 
     public abstract void Delete(int slotIndex);

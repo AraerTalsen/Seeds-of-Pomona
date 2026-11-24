@@ -9,9 +9,11 @@ public class InventoryBase
     public List<InventoryEntry> Entries => _Inventory;
     public int Count => _Inventory.Count; 
 
+    public InventoryEntry this[int i] => _Inventory[i];
+
     public virtual void CreateNewEntry() => _Inventory.Add(InventoryEntry.Empty()); 
 
-    public InventoryEntry Read(int slotIndex) => _Inventory[slotIndex];
+    //public InventoryEntry Read(int slotIndex) => _Inventory[slotIndex];
     public InventoryEntry Find(Item item)
     {
         for(int i = 0; i < _Inventory.Count; i++)
@@ -85,7 +87,7 @@ public class InventoryBase
         return locations;
     }
 
-    protected int TryAddQuantity (int qty, int slotIndex) => Read(slotIndex).TryAddQuantity(qty);
+    protected int TryAddQuantity (int qty, int slotIndex) => this[slotIndex].TryAddQuantity(qty);
     protected int SetItem(int qty, Item item, int slotIndex) => _Inventory[slotIndex].Set(qty, item);
     public virtual void LoadFromStorage(List<InventoryEntry> storedData) => _Inventory = storedData;
 }

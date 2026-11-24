@@ -3375,7 +3375,7 @@ MonoBehaviour:
   machineId: 1
   stdProgressBar: {fileID: 1918971502}
   manager:
-    persist: {fileID: 0}
+    persist: {fileID: 11400000, guid: 9488327055c603c4f929d5d8ee670e47, type: 2}
     invContainerInput: {fileID: 1303390331}
     invContainerFailedOutput: {fileID: 613627932}
     invContainerSucceededOutput: {fileID: 711166914}

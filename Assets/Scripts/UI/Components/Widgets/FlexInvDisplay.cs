@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-public class FlexInvDisplayManager : InventoryDisplayManager
+public class FlexInvDisplay : InventoryDisplay
 {
     [System.Serializable]
     public struct ISlotPrefill
@@ -26,7 +26,7 @@ public class FlexInvDisplayManager : InventoryDisplayManager
     private ISlotPrefill prefill;
     public int SlotCount => slots.Count;
 
-    public FlexInvDisplayManager(DragNDropInventory inv, Transform invContainer, ISlotPrefill prefill) : base(inv, invContainer)
+    public FlexInvDisplay(DragNDropInventory inv, Transform invContainer, ISlotPrefill prefill) : base(inv, invContainer)
     {
         this.prefill = prefill;
     }

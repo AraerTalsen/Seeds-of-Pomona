@@ -6,7 +6,7 @@ using UnityEngine;
 public class PlayerInteract : InteractController
 {
     public Move_Player Move_Player { get; set; }
-    public InventoryDisplayManager DisplayManager { get; set; }
+    public InventoryDisplay Display { get; set; }
 
     public override void Interact()
     {

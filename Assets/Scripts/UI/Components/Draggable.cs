@@ -50,7 +50,7 @@ public class Draggable : MonoBehaviour
     public InventoryEntry SetDraggable(DragNDropInventory inv, int slotIndex, bool isPrivateInput, bool isSameType)
     {
         InventoryEntry temp = inventoryItem.Clone();
-        InventoryEntry slotItem = inv.Read(slotIndex);
+        InventoryEntry slotItem = inv[slotIndex];
 
         if (isSameType)
         {

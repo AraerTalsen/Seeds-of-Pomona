@@ -41,9 +41,9 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
     {
         //The logic is bloated. How can this be broken up or simplified?
         bool isDNull = draggable.InventoryItem == null || draggable.InventoryItem.IsEmpty;
-        bool isINull = refInvScript.Read(slotIndex) == null || refInvScript.Read(slotIndex).IsEmpty;
+        bool isINull = refInvScript[slotIndex] == null || refInvScript[slotIndex].IsEmpty;
         Item dItem = !isDNull ? draggable.InventoryItem.Item : null;
-        Item iItem = !isINull ? refInvScript.Read(slotIndex).Item : null;
+        Item iItem = !isINull ? refInvScript[slotIndex].Item : null;
         bool isSameObjType = dItem != null && iItem != null && dItem.id == iItem.id;
         bool hasWhitelist = whitelist.Count > 0;
         bool itemAllowedByWhitelist = hasWhitelist && !isDNull && draggable.InventoryItem.Item.categories
@@ -63,7 +63,7 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
 
     private void UpdateToolTipDisplay()
     {
-        if(pointerHovering && !refInvScript.Read(slotIndex).IsEmpty)
+        if(pointerHovering && !refInvScript[slotIndex].IsEmpty)
         {
             SetToolTipDisplay();
         }
@@ -75,7 +75,7 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
 
     private void SetToolTipDisplay()
     {
-        InventoryEntry entry = refInvScript.Read(slotIndex);
+        InventoryEntry entry = refInvScript[slotIndex];
         string tempToolTip = !entry.IsEmpty && entry.Item.CurrentToolTip.CompareTo("") != 0 ? entry.Item.CurrentToolTip : ToolTip;
         
         if(tempToolTip.CompareTo("") != 0)
@@ -124,7 +124,7 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler, IPointerEnterH
         yield return new WaitForSeconds(toolTipDelay);
         preparingToolTip = false;
         SetToolTipDisplay();
-        if(isTrashable && !refInvScript.Read(slotIndex).IsEmpty && isLocked)
+        if(isTrashable && !refInvScript[slotIndex].IsEmpty && isLocked)
         {
            trashItem.SetActive(true); 
         }

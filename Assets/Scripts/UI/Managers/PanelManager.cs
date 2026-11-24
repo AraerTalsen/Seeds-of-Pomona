@@ -31,14 +31,14 @@ public class PanelManager : MonoBehaviour
         if (isE || isEsc)
         {
             activeMenu = !panel.activeSelf && isEsc ? mainMenu : activeMenu;
-            ToggleFlow();
+            StartFlow();
         }
     }
 
     public void OpenMainMenu()
     {
         activeMenu = mainMenu;
-        ToggleFlow();
+        StartFlow();
     }
 
     public void AddMenu(GameObject menu, bool openPlayerInv)
@@ -65,14 +65,14 @@ public class PanelManager : MonoBehaviour
         }
     }
 
-    public void ToggleFlow(GameObject menu)
+    public void StartFlow(GameObject menu)
     {
         CursorManager.CurrentCursor = CursorManager.CursorType.DEFAULT;
         ToggleMenus(menu);
         move_Player.TogglePauseMovement();
     }
 
-    private void ToggleFlow()
+    private void StartFlow()
     {
         CursorManager.CurrentCursor = CursorManager.CursorType.DEFAULT;
         ToggleMenus(activeMenu);
@@ -88,7 +88,7 @@ public class PanelManager : MonoBehaviour
 
     public void PlayGame()
     {
-        ToggleFlow();
+        StartFlow();
     }
 
     public void ViewControls()

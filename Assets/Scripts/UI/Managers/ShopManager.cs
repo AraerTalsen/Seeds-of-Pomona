@@ -3,13 +3,15 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System;
 
-[System.Serializable]
+[Serializable]
 public class ShopManager
-{
+{    
     [SerializeField] private ShopDisplay shopDisplay;
     private PlayerInventory playerInventory;
-    private BusinessOperationsManager busOp;
+    private BusinessOperations busOp;
+    private ShopProperties props;
 
     public PlayerInventory PlayerInventory 
     { 
@@ -17,16 +19,18 @@ public class ShopManager
         set
         {
             playerInventory = value;
+            props.Inventory = value;
         }
     }
     public bool IsGeneEditorEnabled => shopDisplay.IsGeneEditorEnabled;
 
-    public void Initialize(BusinessOperationsManager manager)
+    public void Initialize(BusinessOperations manager)
     {
         busOp = manager;
+        props = new(TryCompleteTransaction);
     }
 
-    public void InitializeDisplay(bool isEditorEnabled) => shopDisplay.Initialize(this, isEditorEnabled);   
+    public void InitializeDisplay(bool isEditorEnabled) => shopDisplay.Initialize(props, isEditorEnabled);   
 
     public void UpdateDisplays() => shopDisplay.UpdateDisplays();
 

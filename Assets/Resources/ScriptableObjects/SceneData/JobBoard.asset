@@ -13,7 +13,16 @@ MonoBehaviour:
   m_Name: JobBoard
   m_EditorClassIdentifier: 
   jobListings: []
-  requestedItems: []
+  requestedItems:
+  - quantity: 1
+    item: {fileID: 11400000, guid: 863882b4e10075c4b8243b824ad80410, type: 2}
+    debugItemName: Smoke Flower
+  - quantity: 1
+    item: {fileID: 11400000, guid: 863882b4e10075c4b8243b824ad80410, type: 2}
+    debugItemName: Smoke Flower
+  - quantity: 1
+    item: {fileID: 11400000, guid: 863882b4e10075c4b8243b824ad80410, type: 2}
+    debugItemName: Smoke Flower
   lastPostTime: 0
   isPersisting: 1
   isGeneEditorEnabled: 0

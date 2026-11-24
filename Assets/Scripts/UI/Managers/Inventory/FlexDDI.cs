@@ -1,12 +1,10 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class FlexDDI : DragNDropInventory
 {
-    public FlexDDI(int capacity, Transform invContainer, FlexInvDisplayManager.ISlotPrefill prefill, bool hasListener = false)
+    public FlexDDI(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, bool hasListener = false)
     {
-        DisplayManager = new FlexInvDisplayManager(this, invContainer, prefill);
+        Display = new FlexInvDisplay(this, invContainer, prefill);
         Capacity = capacity;
 
         InitializeInventory();
@@ -16,16 +14,16 @@ public class FlexDDI : DragNDropInventory
     public void Create(int qty, Item item)
     {
         _Inventory.Add(new InventoryEntry(qty, item));
-        Listener?.TouchSlot(Count - 1, Read(Count - 1).Item, InventoryListener.SlotTouchMode.Created);
+        Listener?.TouchSlot(Count - 1, this[Count - 1].Item, InventoryListener.SlotTouchMode.Created);
 
-        ((FlexInvDisplayManager)DisplayManager).AddNewISlot();
+        ((FlexInvDisplay)Display).AddNewISlot();
     } 
     public void Create(InventoryEntry entry)
     {
         _Inventory.Add(entry);
-        Listener?.TouchSlot(Count - 1, Read(Count - 1).Item, InventoryListener.SlotTouchMode.Created);
+        Listener?.TouchSlot(Count - 1, this[Count - 1].Item, InventoryListener.SlotTouchMode.Created);
 
-        ((FlexInvDisplayManager)DisplayManager).AddNewISlot();
+        ((FlexInvDisplay)Display).AddNewISlot();
     }
     
 
@@ -34,7 +32,7 @@ public class FlexDDI : DragNDropInventory
         Listener?.StartNewEvent();
         if(Listener != null)
         {
-            Listener.TempItem = Read(slotIndex).Item;
+            Listener.TempItem = this[slotIndex].Item;
         }
         
         _Inventory.RemoveAt(slotIndex);
@@ -87,6 +85,6 @@ public class FlexDDI : DragNDropInventory
     {
         _Inventory.Clear();
         CreateNewEntry();
-        DisplayManager.UpdateDisplayAll();
+        Display.UpdateDisplayAll();
     }
 }

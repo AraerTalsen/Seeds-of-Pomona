@@ -15,11 +15,11 @@ public class JobBoardManager : PersistentObject<JobBoardData>, ITimer
     public int IntervalInDays {get => intervalInDays;}
     public JobBoardDisplay JobBoardDisplay => jobBoardDisplay;
     private PlayerInventory inv;
-    private BusinessOperationsManager busOp;
+    private BusinessOperations busOp;
     private JobBoardProperties jobBoardProperties;
     private ShopManager shopManager;
 
-     public void Initialize(ShopManager shop, BusinessOperationsManager operations)
+     public void Initialize(ShopManager shop, BusinessOperations operations)
     {
         Persist = RetrieveData(persist);
         jobBoardProperties = new();

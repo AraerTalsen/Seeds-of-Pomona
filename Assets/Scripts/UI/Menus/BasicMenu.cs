@@ -10,7 +10,7 @@ public class BasicMenu : MonoBehaviour
 
     public GameObject ActiveMenu { get => menu; }
 
-    public virtual void ToggleMenu(Move_Player mp = null)
+    public virtual void OpenMenu(Move_Player mp = null)
     {
         SignalPanelManager();
     }
@@ -20,11 +20,11 @@ public class BasicMenu : MonoBehaviour
         if(!pm.HasMenu(ActiveMenu))
         {
            pm.AddMenu(ActiveMenu, isOpenPInv);
-           pm.ToggleFlow(ActiveMenu);
+           pm.StartFlow(ActiveMenu);
         }
         else
         {
-            pm.ToggleFlow(ActiveMenu);
+            pm.StartFlow(ActiveMenu);
         }
     }
 }

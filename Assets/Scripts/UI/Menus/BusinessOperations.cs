@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class BusinessOperationsManager : BasicMenu
+public class BusinessOperations : BasicMenu
 {
     [System.Serializable]
     public class Submenu
@@ -43,9 +43,9 @@ public class BusinessOperationsManager : BasicMenu
         jobBoardManager.ClearOldJobs();
     }
 
-    public override void ToggleMenu(Move_Player mp)
+    public override void OpenMenu(Move_Player mp)
     {
-        base.ToggleMenu();
+        base.OpenMenu();
 
         isOpen = true;
 

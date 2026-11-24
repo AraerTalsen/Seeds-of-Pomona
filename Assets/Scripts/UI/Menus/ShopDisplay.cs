@@ -25,13 +25,13 @@ public class ShopDisplay
     [SerializeField] private Button geneEditorBtn;
     [SerializeField] private GameObject soldSign;
     [SerializeField] private List<ShopWare> wares = new();
-    private ShopManager _manager;
+    private ShopProperties _props;
 
     public bool IsGeneEditorEnabled { get; private set; } = false;
 
-    public void Initialize(ShopManager manager, bool isEditorEnabled)
+    public void Initialize(ShopProperties props, bool isEditorEnabled)
     {
-        _manager = manager;
+        _props = props;
         if(isEditorEnabled)
             EnableGeneEditor();
     }
@@ -42,12 +42,12 @@ public class ShopDisplay
         string titleCardName = clicked.transform.GetChild(0).name;
         string cost = clicked.transform.GetChild(0).GetChild(1).GetChild(1).GetComponent<TextMeshProUGUI>().text;
 
-        _manager.TryCompleteTransaction(buttonName, titleCardName, cost);
+        _props.OnComplete(buttonName, titleCardName, cost);
     }
 
     public void UpdateDisplays()
     {
-        int playerBalance = _manager.PlayerInventory.Wallet.CurrentBalance;
+        int playerBalance = _props.Inventory.Wallet.CurrentBalance;
         foreach(var ware in wares)
         {
             string cost = ware.Price.text;
@@ -56,7 +56,7 @@ public class ShopDisplay
 
             if(ware.QtyInInv != null)
             {
-                int sum = _manager.PlayerInventory.Sum(ware.ID);
+                int sum = _props.Inventory.Sum(ware.ID);
                 ware.QtyInInv.text = "In Inventory: " + sum.ToString();
             }
         }

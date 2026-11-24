@@ -41,8 +41,8 @@ public class PlayerInventoryHotbar : BoundedDDI
         Transform slot = hudSlots.GetChild(index);
         Image image = slot.GetChild(0).GetComponent<Image>();
         TextMeshProUGUI qty = slot.GetChild(0).GetChild(0).GetComponent<TextMeshProUGUI>();
-        image.sprite = Read(index).IsEmpty ? null : Read(index).Item.sprite;
-        qty.text = Read(index).IsEmpty ? "" : Read(index).Quantity > 1 ? Read(index).Quantity.ToString() : "";
+        image.sprite = this[index].IsEmpty ? null : this[index].Item.sprite;
+        qty.text = this[index].IsEmpty ? "" : this[index].Quantity > 1 ? this[index].Quantity.ToString() : "";
     }
 
     private void UpdateSelectionReticle()
@@ -64,7 +64,7 @@ public class PlayerInventoryHotbar : BoundedDDI
         if(CurrentSelection is Tool tool)
         {
             tool.ToolAction(context);
-            SetSlot(Read(SelectionInput).Quantity - 1, CurrentSelection, SelectionInput);
+            SetSlot(this[SelectionInput].Quantity - 1, CurrentSelection, SelectionInput);
         }
     }
 }
