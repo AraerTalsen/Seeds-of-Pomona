@@ -1,8 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class PowerUpDisplay : FlexDDI
 {
@@ -12,6 +10,8 @@ public class PowerUpDisplay : FlexDDI
     private GameObject HUDSlot;
     private Transform HUDContainer;
     private PowerUpHelper powerupHelper;
+
+    public bool IsInField => sceneName.CompareTo("Wilderness") == 0 || sceneName.CompareTo("TestArena") == 0;
 
     public PowerUpDisplay(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, GameObject HUDSlot, Transform HUDContainer, PowerUpHelper helper) :
     base(capacity, invContainer, prefill)
@@ -24,7 +24,7 @@ public class PowerUpDisplay : FlexDDI
     private List<int> activePUpIndeces = new();
     private List<int> passivePUpIndeces = new();
 
-    public override void SetSlot(int qty, Item item, int slotIndex)
+    /*public override void SetSlot(int qty, Item item, int slotIndex)
     {
         InventoryEntry prevEntry = this[slotIndex].Clone();
         base.SetSlot(qty, item, slotIndex);
@@ -58,7 +58,7 @@ public class PowerUpDisplay : FlexDDI
             Delete(slotIndex);
         }
     }
-    //How to add RemoveToolRefFromSecondaryList to here
+
     public override void Delete(int slotIndex)
     {
         InventoryEntry prevEntry = this[slotIndex].Clone();
@@ -109,6 +109,27 @@ public class PowerUpDisplay : FlexDDI
         {
             scrollIndex = Mathf.Max(slotIndex - 1, 0);
             UpdateSelectedHUDSlot();
+        }
+    }*/
+
+    public void TryAddPUpToDisplay(PowerUp powerUp, int slotIndex)
+    {
+        if(IsInField)
+        {
+            Display.ToggleLock(slotIndex);
+            powerUp.SetExpirationDay(TimerObserver.Instance.CurrentDay + powerUp.Durability);
+            AddToolRefToSecondaryList(powerUp, slotIndex);
+            powerupHelper.TryAddCoolDown(activeHUDSlots[slotIndex].GetComponent<SelectSlot>(), powerUp);
+        }
+    }
+
+    public void TryRemovePUpFromDisplay(InventoryEntry entry, int slotIndex)
+    {
+        if(!entry.IsEmpty && IsInField)
+        {
+            PowerUp powerUp = (PowerUp)entry.Item;
+            RemoveToolRefFromSecondaryList(powerUp, slotIndex);
+            powerupHelper.TryRemoveCoolDown(slotIndex);
         }
     }
 
