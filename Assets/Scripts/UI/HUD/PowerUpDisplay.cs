@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class PowerUpDisplay : FlexDDI
+public class PowerUpDisplay
 {
     private int scrollIndex = 0;
     private string sceneName = SceneManager.GetActiveScene().name;
@@ -10,12 +10,13 @@ public class PowerUpDisplay : FlexDDI
     private GameObject HUDSlot;
     private Transform HUDContainer;
     private PowerUpHelper powerupHelper;
+    private PowerUpManager manager;
 
     public bool IsInField => sceneName.CompareTo("Wilderness") == 0 || sceneName.CompareTo("TestArena") == 0;
 
-    public PowerUpDisplay(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, GameObject HUDSlot, Transform HUDContainer, PowerUpHelper helper) :
-    base(capacity, invContainer, prefill)
+    public PowerUpDisplay(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, GameObject HUDSlot, Transform HUDContainer, PowerUpHelper helper)
     {
+        manager = new(capacity, invContainer, prefill);
         this.HUDSlot = HUDSlot;
         this.HUDContainer = HUDContainer;
         powerupHelper = helper;
@@ -24,6 +25,9 @@ public class PowerUpDisplay : FlexDDI
     private List<int> activePUpIndeces = new();
     private List<int> passivePUpIndeces = new();
 
+
+    public void ClearActiveHUD() => activeHUDSlots.Clear();
+    
     /*public override void SetSlot(int qty, Item item, int slotIndex)
     {
         InventoryEntry prevEntry = this[slotIndex].Clone();
@@ -116,7 +120,7 @@ public class PowerUpDisplay : FlexDDI
     {
         if(IsInField)
         {
-            Display.ToggleLock(slotIndex);
+            manager.ToggleLock(slotIndex);
             powerUp.SetExpirationDay(TimerObserver.Instance.CurrentDay + powerUp.Durability);
             AddToolRefToSecondaryList(powerUp, slotIndex);
             powerupHelper.TryAddCoolDown(activeHUDSlots[slotIndex].GetComponent<SelectSlot>(), powerUp);
@@ -133,10 +137,19 @@ public class PowerUpDisplay : FlexDDI
         }
     }
 
+    public void CorrectActiveSlotOnDelete(int slotIndex)
+    {
+        if(scrollIndex == slotIndex)
+        {
+            scrollIndex = Mathf.Max(slotIndex - 1, 0);
+            UpdateSelectedHUDSlot();
+        }
+    }
+
     public void RebuildSlots(List<InventoryEntry> storedData, List<bool> lockStates)
     {
         (storedData, lockStates) = CheckTimerExpirations(storedData, lockStates);
-        LoadFromStorage(storedData);
+        manager.LoadFromStorage(storedData);
         
         bool isWilderness = sceneName.CompareTo("Wilderness") == 0;
         bool isArena = sceneName.CompareTo("TestArena") == 0;
@@ -160,7 +173,7 @@ public class PowerUpDisplay : FlexDDI
         
         for(int i = 0; i < lockStates.Count; i++)
         {
-           Display.SetSlotLock(i, lockStates[i]);
+           manager.SetSlotLock(i, lockStates[i]);
         }
     }
 
@@ -192,7 +205,7 @@ public class PowerUpDisplay : FlexDDI
         return (entries, lockStates);
     }
 
-    public override void LoadFromStorage(List<InventoryEntry> storedData)
+    /*public override void LoadFromStorage(List<InventoryEntry> storedData)
     {
         base.LoadFromStorage(storedData);
         
@@ -201,9 +214,9 @@ public class PowerUpDisplay : FlexDDI
         {
             ((FlexInvDisplay)Display).AddNewISlot();
         }
-    }
+    }*/
 
-    public bool IsSlotLocked(int slotIndex) => Display.IsSlotLocked(slotIndex);
+    //public bool IsSlotLocked(int slotIndex) => Display.IsSlotLocked(slotIndex);
 
     public void PowerupInterface()
     {
@@ -246,7 +259,7 @@ public class PowerUpDisplay : FlexDDI
         if(Input.anyKeyDown && Input.GetKey(KeyCode.LeftShift))
         {
             int tempIndex = scrollIndex;
-            for(int num = 1; num <= Entries.Count; num++)
+            for(int num = 1; num <= manager.Entries.Count; num++)
             {
                 if(Input.GetKeyDown(num.ToString()))
                 {
@@ -284,10 +297,10 @@ public class PowerUpDisplay : FlexDDI
     {
         bool isWilderness = sceneName.CompareTo("Wilderness") == 0;
         bool isArena = sceneName.CompareTo("TestArena") == 0;
-        if(Input.GetKeyDown(KeyCode.Q) && Count > 1 && (isWilderness || isArena))
+        if(Input.GetKeyDown(KeyCode.Q) && manager.Count > 1 && (isWilderness || isArena))
         {
             int slotIndex = activePUpIndeces[scrollIndex];
-            powerupHelper.TryUseAbility((PowerUp)this[slotIndex].Item, slotIndex);
+            powerupHelper.TryUseAbility((PowerUp)manager[slotIndex].Item, slotIndex);
         }
     }
 
@@ -295,17 +308,17 @@ public class PowerUpDisplay : FlexDDI
     {
         foreach(int i in passivePUpIndeces)
         {
-            powerupHelper.TryUseAbility((PowerUp)this[i].Item, i);
+            powerupHelper.TryUseAbility((PowerUp)manager[i].Item, i);
         }
     }
 
     
-    public override void ClearInventory()
+    /*public override void ClearInventory()
     {
         base.ClearInventory();
         Display.SetSlotLock(0, false);
         activeHUDSlots.Clear();
-    }
+    }*/
 
     private void AddToolRefToSecondaryList(PowerUp tool, int slotIndex)
     {

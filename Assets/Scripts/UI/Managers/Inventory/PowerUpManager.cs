@@ -5,12 +5,15 @@ using UnityEngine;
 
 public class PowerUpManager : FlexDDI
 {
-    public Action<PowerUp, int> TryAddPUpToDisplay { get; set; }
-    public Action<InventoryEntry, int> TryRemovePUpFromDisplay { get; set; }
+    public PowerUpDisplay PUpDisplay { get; set; }
     
     public PowerUpManager(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, bool hasListener = false) :
     base(capacity, invContainer, prefill, hasListener) {}
-
+    
+    public bool IsSlotLocked(int slotIndex) => Display.IsSlotLocked(slotIndex);
+    public void ToggleLock(int slotIndex) => Display.ToggleLock(slotIndex);
+    public void SetSlotLock(int slotIndex, bool isLocked) => Display.SetSlotLock(slotIndex, isLocked);
+    
     public override void SetSlot(int qty, Item item, int slotIndex)
     {
         InventoryEntry prevEntry = this[slotIndex].Clone();
@@ -28,7 +31,7 @@ public class PowerUpManager : FlexDDI
                 ((FlexInvDisplay)Display).AddNewISlot();
             }
             
-            TryAddPUpToDisplay((PowerUp)item, slotIndex);           
+            PUpDisplay.TryAddPUpToDisplay((PowerUp)item, slotIndex);           
         }
         else
         {
@@ -73,13 +76,26 @@ public class PowerUpManager : FlexDDI
             }
         }
 
-        TryRemovePUpFromDisplay(prevEntry, slotIndex);
+        PUpDisplay.TryRemovePUpFromDisplay(prevEntry, slotIndex);
 
-        //Start here - find integration between this and PowerUpDisplay for this block
-        /*if(scrollIndex == slotIndex)
+        PUpDisplay.CorrectActiveSlotOnDelete(slotIndex);
+    }
+
+    public override void ClearInventory()
+    {
+        base.ClearInventory();
+        Display.SetSlotLock(0, false);
+        PUpDisplay.ClearActiveHUD();
+    }
+
+    public override void LoadFromStorage(List<InventoryEntry> storedData)
+    {
+        base.LoadFromStorage(storedData);
+        
+        Display.UpdateItemDisplay(0);
+        for(int i = 1; i < Count; i++)
         {
-            scrollIndex = Mathf.Max(slotIndex - 1, 0);
-            UpdateSelectedHUDSlot();
-        }*/
+            ((FlexInvDisplay)Display).AddNewISlot();
+        }
     }
 }
