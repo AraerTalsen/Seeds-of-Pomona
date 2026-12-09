@@ -57,10 +57,10 @@ public class PlayerInventoryManager : PersistentObject<PlayerInventoryData>
         Persist.Balance = wallet.CurrentBalance;
         Persist.SaveInventory(bag.Entries);
         Persist.SaveHotbar(hotbar.Entries);
-        Persist.SavePowerups(powerupSlots.Entries);
+        Persist.SavePowerups(powerupSlots.Slots.Entries);
 
         List<bool> lockStates = new();
-        for(int i = 0; i < powerupSlots.Count; i++)
+        for(int i = 0; i < powerupSlots.Slots.Count; i++)
         {
             lockStates.Add(powerupSlots.IsSlotLocked(i));
         }

@@ -6,27 +6,47 @@ public class PowerUpDisplay
 {
     private int scrollIndex = 0;
     private string sceneName = SceneManager.GetActiveScene().name;
-    private List<GameObject> activeHUDSlots = new();
     private GameObject HUDSlot;
     private Transform HUDContainer;
     private PowerUpHelper powerupHelper;
-    private PowerUpManager manager;
+    private PowerUpInvManager invManager;
+    private PowerUpHUDManager hudManager;
+    public SlotIndexers Indexers { get; private set;}
+
+    public PowerUpInvManager Slots => invManager;
 
     public bool IsInField => sceneName.CompareTo("Wilderness") == 0 || sceneName.CompareTo("TestArena") == 0;
 
+    public struct SlotIndexers
+    {
+        public List<GameObject> ActiveHUDSlots { get; private set;}
+        public List<int> ActivePUpIndeces { get; private set;}
+        public List<int> PassivePUpIndeces { get; private set;}
+
+        public SlotIndexers(List<GameObject> activeHUDSlots, List<int> activePUpIndeces, List<int> passivePUpIndeces)
+        {
+            ActiveHUDSlots = activeHUDSlots;
+            ActivePUpIndeces = activePUpIndeces;
+            PassivePUpIndeces = passivePUpIndeces;
+        }
+    }
+
     public PowerUpDisplay(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, GameObject HUDSlot, Transform HUDContainer, PowerUpHelper helper)
     {
-        manager = new(capacity, invContainer, prefill);
+       invManager = new(capacity, invContainer, prefill)
+        {
+            PUpDisplay = this
+        };
+        hudManager = new(this, invManager);
         this.HUDSlot = HUDSlot;
         this.HUDContainer = HUDContainer;
         powerupHelper = helper;
+        Indexers = new(new(), new(), new());
     }
 
-    private List<int> activePUpIndeces = new();
-    private List<int> passivePUpIndeces = new();
-
-
-    public void ClearActiveHUD() => activeHUDSlots.Clear();
+    public void ClearActiveHUD() => Indexers.ActiveHUDSlots.Clear();
+    public bool IsSlotLocked(int slotIndex) =>invManager.IsSlotLocked(slotIndex);
+    public void ClearInventory() =>invManager.ClearInventory();
     
     /*public override void SetSlot(int qty, Item item, int slotIndex)
     {
@@ -120,10 +140,10 @@ public class PowerUpDisplay
     {
         if(IsInField)
         {
-            manager.ToggleLock(slotIndex);
+           invManager.ToggleLock(slotIndex);
             powerUp.SetExpirationDay(TimerObserver.Instance.CurrentDay + powerUp.Durability);
             AddToolRefToSecondaryList(powerUp, slotIndex);
-            powerupHelper.TryAddCoolDown(activeHUDSlots[slotIndex].GetComponent<SelectSlot>(), powerUp);
+            powerupHelper.TryAddCoolDown(Indexers.ActiveHUDSlots[slotIndex].GetComponent<SelectSlot>(), powerUp);
         }
     }
 
@@ -146,10 +166,10 @@ public class PowerUpDisplay
         }
     }
 
-    public void RebuildSlots(List<InventoryEntry> storedData, List<bool> lockStates)
+    /*public void RebuildSlots(List<InventoryEntry> storedData, List<bool> lockStates)
     {
         (storedData, lockStates) = CheckTimerExpirations(storedData, lockStates);
-        manager.LoadFromStorage(storedData);
+       invManager.LoadFromStorage(storedData);
         
         bool isWilderness = sceneName.CompareTo("Wilderness") == 0;
         bool isArena = sceneName.CompareTo("TestArena") == 0;
@@ -173,7 +193,7 @@ public class PowerUpDisplay
         
         for(int i = 0; i < lockStates.Count; i++)
         {
-           manager.SetSlotLock(i, lockStates[i]);
+          invManager.SetSlotLock(i, lockStates[i]);
         }
     }
 
@@ -203,7 +223,7 @@ public class PowerUpDisplay
         }
 
         return (entries, lockStates);
-    }
+    }*/
 
     /*public override void LoadFromStorage(List<InventoryEntry> storedData)
     {
@@ -233,7 +253,7 @@ public class PowerUpDisplay
     private void ScrollPowerups()
     {
         int scrollDelta = 0 - (int)Input.mouseScrollDelta.y;
-        int pUpCount = activePUpIndeces.Count;
+        int pUpCount = Indexers.ActivePUpIndeces.Count;
         int tempIndex = scrollIndex;
 
         if (pUpCount == 0)
@@ -259,7 +279,7 @@ public class PowerUpDisplay
         if(Input.anyKeyDown && Input.GetKey(KeyCode.LeftShift))
         {
             int tempIndex = scrollIndex;
-            for(int num = 1; num <= manager.Entries.Count; num++)
+            for(int num = 1; num <=invManager.Entries.Count; num++)
             {
                 if(Input.GetKeyDown(num.ToString()))
                 {
@@ -284,7 +304,7 @@ public class PowerUpDisplay
 
     private void ToggleHUDSlot(int index)
     {
-        activeHUDSlots[index].GetComponent<SelectSlot>().ToggleHighlight();
+        Indexers.ActiveHUDSlots[index].GetComponent<SelectSlot>().ToggleHighlight();
     }
 
     private void UsePowerup()
@@ -297,18 +317,18 @@ public class PowerUpDisplay
     {
         bool isWilderness = sceneName.CompareTo("Wilderness") == 0;
         bool isArena = sceneName.CompareTo("TestArena") == 0;
-        if(Input.GetKeyDown(KeyCode.Q) && manager.Count > 1 && (isWilderness || isArena))
+        if(Input.GetKeyDown(KeyCode.Q) &&invManager.Count > 1 && (isWilderness || isArena))
         {
-            int slotIndex = activePUpIndeces[scrollIndex];
-            powerupHelper.TryUseAbility((PowerUp)manager[slotIndex].Item, slotIndex);
+            int slotIndex = Indexers.ActivePUpIndeces[scrollIndex];
+            powerupHelper.TryUseAbility((PowerUp)invManager[slotIndex].Item, slotIndex);
         }
     }
 
     private void UsePassives()
     {
-        foreach(int i in passivePUpIndeces)
+        foreach(int i in Indexers.PassivePUpIndeces)
         {
-            powerupHelper.TryUseAbility((PowerUp)manager[i].Item, i);
+            powerupHelper.TryUseAbility((PowerUp)invManager[i].Item, i);
         }
     }
 
@@ -318,7 +338,7 @@ public class PowerUpDisplay
         base.ClearInventory();
         Display.SetSlotLock(0, false);
         activeHUDSlots.Clear();
-    }*/
+    }
 
     private void AddToolRefToSecondaryList(PowerUp tool, int slotIndex)
     {
@@ -356,13 +376,13 @@ public class PowerUpDisplay
                 passivePUpIndeces[i]--;
             }
         }
-    }
+    }*/
 
     private void CreateNewHUDSlot(Sprite sprite)
     {
-        activeHUDSlots.Add(Object.Instantiate(HUDSlot, HUDContainer));
-        UpdateHUDSlotSprite(activeHUDSlots.Count - 1, sprite);
-        if(activeHUDSlots.Count == 1)
+        Indexers.ActiveHUDSlots.Add(Object.Instantiate(HUDSlot, HUDContainer));
+        UpdateHUDSlotSprite(Indexers.ActiveHUDSlots.Count - 1, sprite);
+        if(Indexers.ActiveHUDSlots.Count == 1)
         {
             ToggleHUDSlot(0);
         }
@@ -370,6 +390,6 @@ public class PowerUpDisplay
 
     private void UpdateHUDSlotSprite(int powerupIndex, Sprite sprite)
     {
-        activeHUDSlots[powerupIndex].GetComponent<SelectSlot>().SetSprite(sprite);
+        Indexers.ActiveHUDSlots[powerupIndex].GetComponent<SelectSlot>().SetSprite(sprite);
     }
 }

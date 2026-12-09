@@ -3,11 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PowerUpManager : FlexDDI
+public class PowerUpInvManager : FlexDDI
 {
     public PowerUpDisplay PUpDisplay { get; set; }
     
-    public PowerUpManager(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, bool hasListener = false) :
+    public PowerUpInvManager(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, bool hasListener = false) :
     base(capacity, invContainer, prefill, hasListener) {}
     
     public bool IsSlotLocked(int slotIndex) => Display.IsSlotLocked(slotIndex);
