@@ -19,6 +19,11 @@ public class PlayerInventory : BasicMenu
         {
             LogDeathMessage();
         }
+
+        manager.PushItems(8, 1, out _, true);
+        manager.PushItems(9, 1, out _, true);
+        manager.PushItems(10, 1, out _, true);
+        manager.PushItems(11, 1, out _, true);
     }
 
     public EffectContext CreateEffectContext()

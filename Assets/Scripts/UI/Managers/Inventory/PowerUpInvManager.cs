@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class PowerUpInvManager : FlexDDI
 {
-    public PowerUpDisplay PUpDisplay { get; set; }
+    public PowerUpHUD Controller { get; set; }
     
     public PowerUpInvManager(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, bool hasListener = false) :
     base(capacity, invContainer, prefill, hasListener) {}
@@ -31,7 +31,7 @@ public class PowerUpInvManager : FlexDDI
                 ((FlexInvDisplay)Display).AddNewISlot();
             }
             
-            PUpDisplay.TryAddPUpToDisplay((PowerUp)item, slotIndex);           
+            Controller.TryAddPUp((PowerUp)item, slotIndex);           
         }
         else
         {
@@ -76,16 +76,16 @@ public class PowerUpInvManager : FlexDDI
             }
         }
 
-        PUpDisplay.TryRemovePUpFromDisplay(prevEntry, slotIndex);
+        Controller.TryRemovePUp(prevEntry, slotIndex);
 
-        PUpDisplay.CorrectActiveSlotOnDelete(slotIndex);
+        Controller.CorrectActiveSlotOnDelete(slotIndex);
     }
 
     public override void ClearInventory()
     {
         base.ClearInventory();
         Display.SetSlotLock(0, false);
-        PUpDisplay.ClearActiveHUD();
+        Controller.ClearActiveHUD();
     }
 
     public override void LoadFromStorage(List<InventoryEntry> storedData)

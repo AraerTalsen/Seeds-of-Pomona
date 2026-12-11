@@ -35,7 +35,7 @@ public class FlexInvDisplay : InventoryDisplay
     {
         GameObject g = Object.Instantiate(prefill.ISlot, InvContainer);
         InventorySlot iSlotProps = g.GetComponent<InventorySlot>();
-
+        
         iSlotProps.isPrivateInput = prefill.IsPrivateInput;
         iSlotProps.isLocked = prefill.IsLocked;
         iSlotProps.ToolTip = prefill.ToolTip;

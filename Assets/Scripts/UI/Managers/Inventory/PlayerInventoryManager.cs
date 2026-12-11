@@ -14,7 +14,7 @@ public class PlayerInventoryManager : PersistentObject<PlayerInventoryData>
     //private BoonProfile boonProfile;
     private BoundedDDI bag;
     private PlayerInventoryHotbar hotbar;
-    private PowerUpDisplay powerupSlots;
+    private PowerUpHUD powerupSlots;
     private PowerUpHelper powerupHelper;
 
     public Wallet Wallet => wallet;

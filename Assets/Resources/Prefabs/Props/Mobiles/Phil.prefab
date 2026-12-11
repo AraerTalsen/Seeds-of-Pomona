@@ -575,9 +575,9 @@ MonoBehaviour:
       isPrivateInput: 0
       isLocked: 0
       toolTip: 
-      isTrashable: 0
+      isTrashable: 1
       whitelist: 
-      iSlot: {fileID: 0}
+      iSlot: {fileID: 4059049455684167818, guid: dab61702b5872c34b89614a0a8a157e6, type: 3}
     wallet: {fileID: 7380057304703131252}
     powerupCapacity: 3
 --- !u!114 &7380057304703131252

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class PowerUpDisplay
+public class PowerUpHUD
 {
     private int scrollIndex = 0;
     private string sceneName = SceneManager.GetActiveScene().name;
@@ -31,11 +31,11 @@ public class PowerUpDisplay
         }
     }
 
-    public PowerUpDisplay(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, GameObject HUDSlot, Transform HUDContainer, PowerUpHelper helper)
+    public PowerUpHUD(int capacity, Transform invContainer, FlexInvDisplay.ISlotPrefill prefill, GameObject HUDSlot, Transform HUDContainer, PowerUpHelper helper)
     {
        invManager = new(capacity, invContainer, prefill)
         {
-            PUpDisplay = this
+            Controller = this
         };
         hudManager = new(this, invManager);
         this.HUDSlot = HUDSlot;
@@ -47,6 +47,8 @@ public class PowerUpDisplay
     public void ClearActiveHUD() => Indexers.ActiveHUDSlots.Clear();
     public bool IsSlotLocked(int slotIndex) =>invManager.IsSlotLocked(slotIndex);
     public void ClearInventory() =>invManager.ClearInventory();
+    public void TryAddCoolDown(SelectSlot slot, PowerUp powerUp) => powerupHelper.TryAddCoolDown(slot, powerUp);
+    public void RebuildSlots(List<InventoryEntry> storedData, List<bool> lockStates) => hudManager.RebuildSlots(storedData, lockStates);
     
     /*public override void SetSlot(int qty, Item item, int slotIndex)
     {
@@ -136,33 +138,38 @@ public class PowerUpDisplay
         }
     }*/
 
-    public void TryAddPUpToDisplay(PowerUp powerUp, int slotIndex)
+    public void TryAddPUp(PowerUp powerUp, int slotIndex)
     {
         if(IsInField)
         {
-           invManager.ToggleLock(slotIndex);
+            invManager.ToggleLock(slotIndex);
             powerUp.SetExpirationDay(TimerObserver.Instance.CurrentDay + powerUp.Durability);
-            AddToolRefToSecondaryList(powerUp, slotIndex);
+            hudManager.AddToolRefToSecondaryList(powerUp, slotIndex);
             powerupHelper.TryAddCoolDown(Indexers.ActiveHUDSlots[slotIndex].GetComponent<SelectSlot>(), powerUp);
         }
     }
 
-    public void TryRemovePUpFromDisplay(InventoryEntry entry, int slotIndex)
+    public void TryRemovePUp(InventoryEntry entry, int slotIndex)
     {
         if(!entry.IsEmpty && IsInField)
         {
             PowerUp powerUp = (PowerUp)entry.Item;
-            RemoveToolRefFromSecondaryList(powerUp, slotIndex);
+            hudManager.RemoveToolRefFromSecondaryList(powerUp, slotIndex);
             powerupHelper.TryRemoveCoolDown(slotIndex);
         }
     }
 
     public void CorrectActiveSlotOnDelete(int slotIndex)
     {
-        if(scrollIndex == slotIndex)
+        if(scrollIndex >= slotIndex)
         {
-            scrollIndex = Mathf.Max(slotIndex - 1, 0);
-            UpdateSelectedHUDSlot();
+            int prevScroll = scrollIndex;
+            scrollIndex = Mathf.Max(scrollIndex - 1, 0);
+            
+            if(prevScroll == slotIndex)
+            {
+                UpdateSelectedHUDSlot(); 
+            }
         }
     }
 
@@ -279,12 +286,18 @@ public class PowerUpDisplay
         if(Input.anyKeyDown && Input.GetKey(KeyCode.LeftShift))
         {
             int tempIndex = scrollIndex;
-            for(int num = 1; num <=invManager.Entries.Count; num++)
+            int count = Indexers.ActiveHUDSlots.Count;
+
+            for(int num = 1; num <= count; num++)
             {
                 if(Input.GetKeyDown(num.ToString()))
                 {
-                    scrollIndex = num - 1;
-                    UpdateSelectedHUDSlot(tempIndex);
+                    int keyToIndex = num - 1;
+                    if(keyToIndex < count)
+                    {
+                        scrollIndex = keyToIndex;
+                        UpdateSelectedHUDSlot(tempIndex);
+                    }
                     break;
                 }
             }
@@ -304,7 +317,11 @@ public class PowerUpDisplay
 
     private void ToggleHUDSlot(int index)
     {
-        Indexers.ActiveHUDSlots[index].GetComponent<SelectSlot>().ToggleHighlight();
+        int count = Indexers.ActiveHUDSlots.Count;
+        if(count > 0 && index < count)
+        {
+            Indexers.ActiveHUDSlots[index].GetComponent<SelectSlot>().ToggleHighlight();
+        } 
     }
 
     private void UsePowerup()
@@ -378,7 +395,7 @@ public class PowerUpDisplay
         }
     }*/
 
-    private void CreateNewHUDSlot(Sprite sprite)
+    public void CreateNewHUDSlot(Sprite sprite)
     {
         Indexers.ActiveHUDSlots.Add(Object.Instantiate(HUDSlot, HUDContainer));
         UpdateHUDSlotSprite(Indexers.ActiveHUDSlots.Count - 1, sprite);

@@ -4,12 +4,12 @@ using UnityEngine;
 
 public class PowerUpHUDManager
 {
-    private PowerUpDisplay _display;
+    private PowerUpHUD _controller;
     private PowerUpInvManager _manager;
 
-    public PowerUpHUDManager(PowerUpDisplay display, PowerUpInvManager manager)
+    public PowerUpHUDManager(PowerUpHUD controller, PowerUpInvManager manager)
     {
-        _display = display;
+        _controller = controller;
         _manager = manager;
     }
 
@@ -20,7 +20,7 @@ public class PowerUpHUDManager
         
         for(int i = 0; i < storedData.Count; i++)
         {
-            if(_display.IsInField && !storedData[i].IsEmpty)
+            if(_controller.IsInField && !storedData[i].IsEmpty)
             {
                 PowerUp tool = (PowerUp)storedData[i].Item;
                 if(tool.ExpirationDay == -1)
@@ -28,7 +28,7 @@ public class PowerUpHUDManager
                     tool.SetExpirationDay(TimerObserver.Instance.CurrentDay + tool.Durability);
                 }
                 AddToolRefToSecondaryList(tool, i);
-                powerupHelper.TryAddCoolDown(_display.Indexers.ActiveHUDSlots[i].GetComponent<SelectSlot>(), tool);
+                _controller.TryAddCoolDown(_controller.Indexers.ActiveHUDSlots[i].GetComponent<SelectSlot>(), tool);
                 if(!lockStates[i])
                 {
                     lockStates[i] = true;
@@ -70,40 +70,40 @@ public class PowerUpHUDManager
         return (entries, lockStates);
     }
 
-    private void AddToolRefToSecondaryList(PowerUp tool, int slotIndex)
+    public void AddToolRefToSecondaryList(PowerUp tool, int slotIndex)
     {
         if(tool.IsActive)
         {
-            _display.Indexers.ActivePUpIndeces.Add(slotIndex);
-            _display.CreateNewHUDSlot(tool.sprite);
+            _controller.Indexers.ActivePUpIndeces.Add(slotIndex);
+            _controller.CreateNewHUDSlot(tool.sprite);
         }
         else
         {
-            _display.Indexers.PassivePUpIndeces.Add(slotIndex);
+            _controller.Indexers.PassivePUpIndeces.Add(slotIndex);
         }
     }
 
-    private void RemoveToolRefFromSecondaryList(PowerUp prevTool, int slotIndex)
+    public void RemoveToolRefFromSecondaryList(PowerUp prevTool, int slotIndex)
     {
         if(prevTool.IsActive)
         {
-            int index = _display.Indexers.ActivePUpIndeces.FindIndex( i => i == slotIndex);
-            _display.Indexers.ActivePUpIndeces.Remove(slotIndex);
-            GameObject g = _display.Indexers.ActiveHUDSlots[index];
-            _display.Indexers.ActiveHUDSlots.RemoveAt(index);
+            int index = _controller.Indexers.ActivePUpIndeces.FindIndex( i => i == slotIndex);
+            _controller.Indexers.ActivePUpIndeces.Remove(slotIndex);
+            GameObject g = _controller.Indexers.ActiveHUDSlots[index];
+            _controller.Indexers.ActiveHUDSlots.RemoveAt(index);
             Object.Destroy(g);
-            for(int i = index; i < _display.Indexers.ActivePUpIndeces.Count; i++)
+            for(int i = index; i < _controller.Indexers.ActivePUpIndeces.Count; i++)
             {
-                _display.Indexers.ActivePUpIndeces[i]--;
+                _controller.Indexers.ActivePUpIndeces[i]--;
             }
         }
         else
         {
-            int index = _display.Indexers.PassivePUpIndeces.FindIndex( i => i == slotIndex);
-            _display.Indexers.PassivePUpIndeces.Remove(slotIndex);
-            for(int i = 0; i < _display.Indexers.PassivePUpIndeces.Count; i++)
+            int index = _controller.Indexers.PassivePUpIndeces.FindIndex( i => i == slotIndex);
+            _controller.Indexers.PassivePUpIndeces.Remove(slotIndex);
+            for(int i = 0; i < _controller.Indexers.PassivePUpIndeces.Count; i++)
             {
-                _display.Indexers.PassivePUpIndeces[i]--;
+                _controller.Indexers.PassivePUpIndeces[i]--;
             }
         }
     }
